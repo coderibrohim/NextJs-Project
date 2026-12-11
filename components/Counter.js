@@ -8,7 +8,7 @@ export default function Counter() {
   return (
     <div className="flex items-center gap-3 mt-4">
       <button
-        onClick={() => setCount(count - 1)}
+        onClick={() =>  setCount(count - 1)}
         className="px-3 py-1 border rounded"
       >
         -
