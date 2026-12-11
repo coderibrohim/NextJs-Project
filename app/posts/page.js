@@ -1,11 +1,9 @@
 import Link from "next/link";
 
 export default async function PostsPage() {
-    const res = await fetch("https://jsonplaceholder.typicode.com/posts");
-    // await new Promise((r) => setTimeout(r, 2000));
+  const res = await fetch("https://jsonplaceholder.typicode.com/posts");
   const posts = await res.json();
-    console.log(posts);
-    
+
   return (
     <main className="p-6">
       <h1 className="text-2xl font-bold mb-4">Postlar</h1>
