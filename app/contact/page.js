@@ -1,17 +1,7 @@
-import fs from "fs/promises";
-import path from "path";
 import { revalidatePath } from "next/cache";
+import { supabase } from "../../lib/supabase";
 
-const filePath = path.join(process.cwd(), "data", "messages.json");
-
-async function oqish() {
-  const data = await fs.readFile(filePath, "utf-8");
-  return JSON.parse(data);
-}
-
-async function yozish(xabarlar) {
-  await fs.writeFile(filePath, JSON.stringify(xabarlar, null, 2));
-}
+export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {
   async function yubor(formData) {
@@ -19,9 +9,8 @@ export default async function ContactPage() {
     const ism = formData.get("ism");
     const xabar = formData.get("xabar");
 
-    const xabarlar = await oqish();
-    xabarlar.push({ id: Date.now(), ism, xabar });
-    await yozish(xabarlar);
+    const { error } = await supabase.from("messages").insert({ ism, xabar });
+    if (error) console.error("Yozishda xato:", error.message);
 
     revalidatePath("/contact");
   }
@@ -30,16 +19,19 @@ export default async function ContactPage() {
     "use server";
     const id = Number(formData.get("id"));
 
-    const xabarlar = await oqish();
-    const yangi = xabarlar.filter((x) => x.id !== id);
-    await yozish(yangi);
+    const { error } = await supabase.from("messages").delete().eq("id", id);
+    if (error) console.error("O'chirishda xato:", error.message);
 
     revalidatePath("/contact");
   }
 
-  const xabarlar = await oqish();
+  const { data: xabarlar, error } = await supabase
+    .from("messages")
+    .select("*")
+    .order("created_at", { ascending: false });
 
-  // ... return (...) qismi o'zgarishsiz
+  if (error) console.error("O'qishda xato:", error.message);
+
   return (
     <main className="p-6 max-w-md">
       <h1 className="text-2xl font-bold mb-4">Aloqa</h1>
@@ -62,7 +54,7 @@ export default async function ContactPage() {
 
       <h2 className="text-xl font-bold mt-8 mb-2">Xabarlar</h2>
       <ul className="space-y-2">
-        {[...xabarlar].reverse().map((x) => (
+        {(xabarlar ?? []).map((x) => (
           <li
             key={x.id}
             className="border p-2 rounded flex justify-between items-center"
@@ -80,5 +72,3 @@ export default async function ContactPage() {
     </main>
   );
 }
-
-
